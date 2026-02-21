@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カエサル暗号化ツール</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        textarea, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .shift-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .shift-control input {
+            flex: 1;
+        }
+
+        .shift-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-encrypt {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-encrypt:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-decrypt {
+            background: #764ba2;
+            color: white;
+        }
+
+        .btn-decrypt:hover {
+            background: #633d89;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+
+        .btn-clear {
+            background: #e0e0e0;
+            color: #555;
+        }
+
+        .btn-clear:hover {
+            background: #d0d0d0;
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 100px;
+            word-wrap: break-word;
+            color: #333;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .info-box strong {
+            color: #1976d2;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 カエサル暗号化ツール</h1>
+        <p class="subtitle">文字をシフトして暗号化・復号化</p>
+
+        <div class="input-group">
+            <label for="inputText">入力テキスト:</label>
+            <textarea id="inputText" placeholder="暗号化または復号化したいテキストを入力してください..."></textarea>
+        </div>
+
+        <div class="input-group">
+            <label for="shiftValue">シフト値: <span class="shift-value" id="shiftDisplay">3</span></label>
+            <div class="shift-control">
+                <input type="number" id="shiftValue" min="1" max="25" value="3">
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-encrypt" onclick="encrypt()">🔒 暗号化</button>
+            <button class="btn-decrypt" onclick="decrypt()">🔓 復号化</button>
+            <button class="btn-clear" onclick="clearAll()">🗑️ クリア</button>
+        </div>
+
+        <div class="input-group">
+            <label>結果:</label>
+            <div class="result-box" id="result">ここに結果が表示されます</div>
+        </div>
+
+        <div class="info-box">
+            <strong>使い方:</strong><br>
+            1. テキストを入力<br>
+            2. シフト値を設定(1-25)<br>
+            3. 暗号化または復号化ボタンをクリック<br>
+            <br>
+            <strong>注意:</strong> アルファベット(A-Z, a-z)のみが変換されます。数字や記号はそのまま残ります。
+        </div>
+    </div>
+
+    <script>
+        // シフト値の表示を更新
+        document.getElementById('shiftValue').addEventListener('input', function() {
+            document.getElementById('shiftDisplay').textContent = this.value;
+        });
+
+        // カエサル暗号化関数
+        function caesarCipher(text, shift, decrypt = false) {
+            if (decrypt) {
+                shift = 26 - shift;
+            }
+            
+            return text.split('').map(char => {
+                if (char.match(/[a-z]/i)) {
+                    const code = char.charCodeAt(0);
+                    
+                    // 大文字の場合
+                    if (code >= 65 && code <= 90) {
+                        return String.fromCharCode(((code - 65 + shift) % 26) + 65);
+                    }
+                    // 小文字の場合
+                    else if (code >= 97 && code <= 122) {
+                        return String.fromCharCode(((code - 97 + shift) % 26) + 97);
+                    }
+                }
+                // アルファベット以外はそのまま返す
+                return char;
+            }).join('');
+        }
+
+        // 暗号化
+        function encrypt() {
+            const text = document.getElementById('inputText').value;
+            const shift = parseInt(document.getElementById('shiftValue').value);
+            
+            if (!text) {
+                alert('テキストを入力してください');
+                return;
+            }
+            
+            const result = caesarCipher(text, shift);
+            document.getElementById('result').textContent = result;
+        }
+
+        // 復号化
+        function decrypt() {
+            const text = document.getElementById('inputText').value;
+            const shift = parseInt(document.getElementById('shiftValue').value);
+            
+            if (!text) {
+                alert('テキストを入力してください');
+                return;
+            }
+            
+            const result = caesarCipher(text, shift, true);
+            document.getElementById('result').textContent = result;
+        }
+
+        // クリア
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('result').textContent = 'ここに結果が表示されます';
+            document.getElementById('shiftValue').value = 3;
+            document.getElementById('shiftDisplay').textContent = '3';
+        }
+
+        // Enterキーで暗号化
+        document.getElementById('inputText').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                encrypt();
+            }
+        });
+    </script>
+</body>
+</html>
